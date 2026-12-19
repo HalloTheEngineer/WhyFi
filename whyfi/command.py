@@ -1,4 +1,4 @@
-"""Safe, timeout-limited subprocess execution for read-only collectors."""
+"""Timeout-limited subprocess execution for collectors and confirmed adapters."""
 
 from __future__ import annotations
 
@@ -73,6 +73,49 @@ def run_command(
             duration_ms=(time.monotonic() - started) * 1000,
             timed_out=True,
             error=f"Command timed out after {timeout:g}s",
+        )
+    except (OSError, ValueError) as error:
+        return CommandResult(
+            args=command,
+            returncode=None,
+            stdout="",
+            stderr="",
+            duration_ms=(time.monotonic() - started) * 1000,
+            error=str(error),
+        )
+
+
+def run_interactive(args: Sequence[str], timeout: float = 45.0) -> CommandResult:
+    """Run a confirmed command with inherited terminal streams.
+
+    Output is deliberately not captured or logged. Callers must keep secrets out
+    of argv and use the operating system's own hidden credential prompt.
+    """
+    command = tuple(str(arg) for arg in args)
+    started = time.monotonic()
+    try:
+        completed = subprocess.run(
+            command,
+            shell=False,
+            timeout=timeout,
+            check=False,
+        )
+        return CommandResult(
+            args=command,
+            returncode=completed.returncode,
+            stdout="",
+            stderr="",
+            duration_ms=(time.monotonic() - started) * 1000,
+        )
+    except subprocess.TimeoutExpired:
+        return CommandResult(
+            args=command,
+            returncode=None,
+            stdout="",
+            stderr="",
+            duration_ms=(time.monotonic() - started) * 1000,
+            timed_out=True,
+            error=f"Interactive command timed out after {timeout:g}s",
         )
     except (OSError, ValueError) as error:
         return CommandResult(

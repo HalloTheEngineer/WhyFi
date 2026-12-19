@@ -1,6 +1,6 @@
 # WhyFi
 
-WhyFi is a small, read-only diagnostic toolkit for investigating Wi-Fi configuration and domain connectivity. It collects a normalized network snapshot, tests a target and optional control domains, and writes evidence-backed findings.
+WhyFi is a small diagnostic toolkit for investigating Wi-Fi configuration and domain connectivity. Its default `diagnose` command is read-only; a separate opt-in `connect` command can try existing operating-system profiles with explicit confirmation. It collects a normalized network snapshot, tests a target and optional control domains, and writes evidence-backed findings.
 
 **Repository:** <https://github.com/HalloTheEngineer/WhyFi>
 
@@ -72,6 +72,20 @@ python3 whyfi.py
 ```
 
 `whyfi.toml` is gitignored so local targets and labels are not committed.
+
+## Opt-in connection attempts
+
+The `connect` command is disabled unless explicitly requested and can switch networks only after per-attempt confirmation. It uses **existing profiles only**; it does not create or rewrite profiles, guess credentials, bypass portals or firewalls, or disable certificate validation.
+
+```bash
+python3 whyfi.py connect --ssid ExampleCampus --dry-run
+python3 whyfi.py connect --ssid ExampleCampus --apply
+python3 whyfi.py connect --ssid ExampleCampus --apply --max-attempts 2
+```
+
+The default is one attempt, with a hard cap of three. Later profiles are tried only after a proven local/preflight incompatibility; authentication rejection, timeout, or ambiguous failure stops the sequence. Passwords are never accepted as command-line arguments or written to reports. Linux can use NetworkManager's hidden prompt; Windows uses saved profile credentials only.
+
+See `docs/connecting.md` for authorization requirements, account-lockout warnings, platform limitations, restoration, stages, and exit codes.
 
 ## What a run does
 
@@ -163,6 +177,7 @@ Tests use sanitized fixtures, local loopback servers, and mocked CLI orchestrati
 ## Safety and limitations
 
 - No port scanning, deauthentication, credential capture, authentication bypass, or firewall changes.
+- `connect` is opt-in and can switch networks; it never creates profiles or accepts password arguments.
 - No insecure TLS retry is performed; certificate validation remains enabled.
 - ICMP can be filtered independently of TCP/HTTP, so gateway ping is only supporting evidence.
 - Parsers may not recognize localized or older command output; unavailable fields remain unknown.

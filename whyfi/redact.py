@@ -35,6 +35,9 @@ IDENTIFYING_KEYS = {
     "device_name",
     "ca_cert",
     "connection",
+    "profile_id",
+    "profile_name",
+    "uuid",
 }
 SECRET_PATTERN = re.compile(
     r"(?i)(\b(?:password|passwd|secret|token|api[_-]?key|authorization|identity|username|cookie|set-cookie)\b\s*[:=]\s*)([^\s,;]+)"

@@ -10,19 +10,20 @@ from typing import Sequence
 
 from whyfi import __version__
 from whyfi.config import Config, load_config_file
+from whyfi.connection.cli import add_connection_parser, dispatch_connection
 from whyfi.diagnostics import run_diagnosis
 from whyfi.redact import redact_text
 from whyfi.reporters.json_report import load_report
 from whyfi.reporters.markdown_report import render_comparison, render_markdown
 from whyfi.reporters.output import write_reports
 
-COMMANDS = {"diagnose", "compare", "report"}
+COMMANDS = {"diagnose", "compare", "report", "connect"}
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="whyfi.py",
-        description="Read-only Wi-Fi, DNS, TCP, HTTP, and TLS diagnostics.",
+        description="Wi-Fi diagnostics and opt-in existing-profile connection attempts.",
     )
     parser.add_argument("--version", action="version", version=f"WhyFi {__version__}")
     subparsers = parser.add_subparsers(dest="command")
@@ -76,6 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="retain identifiers if present in the JSON",
     )
+    add_connection_parser(subparsers)
     return parser
 
 
@@ -143,6 +145,8 @@ def _write_text(path: str | None, content: str) -> None:
 
 
 def _dispatch(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    if args.command == "connect":
+        return dispatch_connection(args, parser)
     if args.command == "compare":
         current = load_report(args.current)
         baseline = load_report(args.baseline)
