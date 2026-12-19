@@ -1,15 +1,8 @@
 # WhyFi
 
-## Repository
-
-The canonical remote repository is <https://github.com/HalloTheEngineer/WhyFi>.
-
-```bash
-git clone https://github.com/HalloTheEngineer/WhyFi.git
-cd WhyFi
-```
-
 WhyFi is a small, read-only diagnostic toolkit for investigating Wi-Fi configuration and domain connectivity. It collects a normalized network snapshot, tests a target and optional control domains, and writes evidence-backed findings.
+
+**Repository:** <https://github.com/HalloTheEngineer/WhyFi>
 
 It is designed to help answer questions such as:
 
@@ -22,6 +15,32 @@ It is designed to help answer questions such as:
 
 **WhyFi cannot read a remote firewall's blocklist.** A timeout or reset is evidence, not proof of a blocklist entry. Findings therefore include confidence, alternative causes, and a next check.
 
+## Quick start — no clone
+
+### Prerequisites
+
+- Python 3.11 or newer
+- [pipx](https://pipx.pypa.io/stable/installation/) (recommended), or [uv](https://docs.astral.sh/uv/getting-started/installation/)
+- Git only for the `uvx` alternative below
+
+### Run with pipx
+
+```bash
+pipx run --spec 'https://github.com/HalloTheEngineer/WhyFi/archive/refs/tags/v0.1.0.zip' whyfi --target example.com --control example.org --label my-network
+```
+
+### Run with uv
+
+```bash
+uvx --from 'git+https://github.com/HalloTheEngineer/WhyFi.git@v0.1.0' whyfi --target example.com --control example.org --label my-network
+```
+
+Replace the documentation-only target and control with an authorized target and a known-working control. Reports are written under `reports/` in the current directory.
+
+The first run downloads the source and build dependencies, then creates an isolated, cached environment. It does not install WhyFi globally; subsequent runs can reuse the cache.
+
+**Security:** these commands download and execute code with the visitor's user permissions. Review the pinned release and source before running them. Environment isolation is not a security sandbox.
+
 ## Requirements
 
 - Python 3.11 or newer; no third-party runtime packages.
@@ -30,9 +49,9 @@ It is designed to help answer questions such as:
 
 Missing tools are reported as collection warnings or skipped checks. Only run active probes against systems and networks you are authorized to test.
 
-## Run with one command
+## Run from a source checkout
 
-From this directory, run:
+From the root of a source checkout, run:
 
 ```bash
 python3 whyfi.py --target example.com --control example.org --label my-network
@@ -123,6 +142,15 @@ See `whyfi.toml.example` for all supported keys. Command-line values override fi
 | `public_ip_url` | Optional endpoint returning a plain IP address; disabled by default |
 
 ## Development
+
+### Clone the source repository
+
+```bash
+git clone https://github.com/HalloTheEngineer/WhyFi.git
+cd WhyFi
+```
+
+### Run the tests
 
 Run the offline test suite from the project root:
 
