@@ -1,0 +1,6 @@
+Global
+    DNS servers: 192.0.2.53 2001:db8::53
+    DNS domain: example.test
+Link 2 (wlan0)
+    Current DNS Server: 192.0.2.53
+    DNS servers: 192.0.2.53

@@ -1,0 +1,14 @@
+# Copy to whyfi.toml and replace these documentation-only values.
+target = "example.com"
+controls = ["example.org"]
+label = "my-network"
+timeout = 5.0
+ports = [80, 443]
+output_dir = "reports"
+include_sensitive = false
+
+# Optional previous report for regression comparison:
+# baseline = "reports/20260101T000000Z-known-good/report.json"
+
+# Optional external egress-IP service. Disabled unless explicitly set.
+# public_ip_url = "https://ips.example.com/plain"

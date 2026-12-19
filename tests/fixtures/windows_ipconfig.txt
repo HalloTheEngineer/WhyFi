@@ -1,0 +1,16 @@
+Windows IP Configuration
+
+   Host Name . . . . . . . . . . . . : EXAMPLE-PC
+   Primary Dns Suffix  . . . . . . . :
+
+   Wireless LAN adapter Wi-Fi:
+
+      Connection-specific DNS Suffix  . :
+      Description . . . . . . . . . . . : Example Wireless Adapter
+      Physical Address. . . . . . . . . : 02-00-00-00-00-10
+      DHCP Enabled. . . . . . . . . . . : Yes
+      IPv4 Address. . . . . . . . . . . : 192.0.2.10(Preferred)
+      Subnet Mask . . . . . . . . . . . : 255.255.255.0
+      Default Gateway . . . . . . . . . : 192.0.2.1
+      DNS Servers . . . . . . . . . . . : 192.0.2.53
+                                          198.51.100.53

@@ -1,0 +1,16 @@
+There is 1 interface on the system:
+
+    Name                   : Wi-Fi
+    Description            : Example Wireless Adapter
+    GUID                   : 00000000-0000-0000-0000-000000000000
+    Physical address       : 02-00-00-00-00-10
+    State                  : connected
+    SSID                   : ExampleCampus
+    BSSID                  : 02-00-00-00-00-10
+    Network type           : Infrastructure
+    Radio type             : 802.11ax
+    Authentication         : WPA2-Enterprise
+    Cipher                 : CCMP
+    Connection mode        : Auto
+    Channel                : 36
+    Signal                 : 82%

@@ -1,0 +1,141 @@
+# WhyFi
+
+## Repository
+
+The canonical remote repository is <https://github.com/HalloTheEngineer/WhyFi>.
+
+```bash
+git clone https://github.com/HalloTheEngineer/WhyFi.git
+cd WhyFi
+```
+
+WhyFi is a small, read-only diagnostic toolkit for investigating Wi-Fi configuration and domain connectivity. It collects a normalized network snapshot, tests a target and optional control domains, and writes evidence-backed findings.
+
+It is designed to help answer questions such as:
+
+- Did the device associate and authenticate to the Wi-Fi?
+- Did DHCP provide an IP address, gateway, and DNS servers?
+- Does DNS resolve the target while a control domain works?
+- Does TCP connect, and does HTTP/TLS complete afterward?
+- Are there captive-portal, proxy, or web-filter indicators?
+- Did results change compared with a known-good network or another OS?
+
+**WhyFi cannot read a remote firewall's blocklist.** A timeout or reset is evidence, not proof of a blocklist entry. Findings therefore include confidence, alternative causes, and a next check.
+
+## Requirements
+
+- Python 3.11 or newer; no third-party runtime packages.
+- Linux: optional `nmcli`, `iw`, `ip`, `resolvectl`, and `ping` for the most complete snapshot.
+- Windows: `netsh`, `ipconfig`, `route`, and `ping` (normally included with Windows).
+
+Missing tools are reported as collection warnings or skipped checks. Only run active probes against systems and networks you are authorized to test.
+
+## Run with one command
+
+From this directory, run:
+
+```bash
+python3 whyfi.py --target example.com --control example.org --label my-network
+```
+
+Replace the documentation-only example target and control with an authorized target and a known-working control. The command performs local read-only collection plus DNS, TCP, HTTP/TLS, and gateway checks, then prints a summary and writes reports under `reports/`.
+
+On Windows, the equivalent single command is:
+
+```powershell
+py -3 whyfi.py --target example.com --control example.org --label my-network
+```
+
+A configuration file can make the whole run even shorter. Copy `whyfi.toml.example` to `whyfi.toml`, edit the generic values, and run:
+
+```bash
+python3 whyfi.py
+```
+
+`whyfi.toml` is gitignored so local targets and labels are not committed.
+
+## What a run does
+
+| Phase | Checks |
+|---|---|
+| Local snapshot | OS, Wi-Fi state/SSID/BSSID, security and EAP details when exposed, IP addresses, gateways, routes, DNS, proxy variables |
+| DNS | Target and control resolution, addresses, errors, and latency |
+| TCP | Configured target ports (80 and 443 by default) and a control connection |
+| HTTP/TLS | Status, selected headers, short response excerpt, redirects, TLS version/cipher/certificate metadata |
+| Gateway | One ICMP echo request when a gateway and platform support are available |
+| Analysis | Conservative rules, control comparisons, optional baseline regression detection |
+| Output | `report.json` for automation and `report.md` for reading |
+
+The default target ports are 80 and 443, and the port in an explicit target URL is also included. Use repeated `--port` options to change the configured ports. TCP and HTTP probes connect directly rather than automatically using proxy variables; proxy settings are recorded separately. The optional public-IP lookup is disabled unless `public_ip_url` or `--public-ip-url` is explicitly configured.
+
+## Reports and status meanings
+
+Each run creates a timestamped directory:
+
+```text
+reports/<timestamp>-<label>/report.json
+reports/<timestamp>-<label>/report.md
+```
+
+- `PASS`: the requested observation succeeded.
+- `FAIL`: the requested observation failed; the cause is not automatically known.
+- `WARN`: a response or collection result needs interpretation.
+- `SKIPPED`: the check was not applicable or its required data/tool was unavailable.
+- `UNKNOWN`: the probe could not produce a reliable result.
+- `INFO`: contextual information, not a health verdict.
+
+Findings are labeled `observed`, `inferred`, or `unknown`, with low/medium/high confidence. A successful diagnostic command exits zero even when checks fail; the report contains the diagnostic result.
+
+Reports are sanitized by default. Secrets are always redacted. Local identifiers such as SSIDs, MAC addresses, and IP addresses are redacted unless `--include-sensitive` is explicitly supplied. Keep sensitive reports local and review them before sharing.
+
+## Compare networks or operating systems
+
+Save a known-good run, then use it as a baseline:
+
+```bash
+python3 whyfi.py --target example.com --control example.org --label known-good --output-dir reports
+python3 whyfi.py --target example.com --control example.org --label affected --baseline reports/<known-good-directory>/report.json
+```
+
+Compare two existing reports or render one again:
+
+```bash
+python3 whyfi.py compare reports/<affected-directory>/report.json reports/<known-good-directory>/report.json
+python3 whyfi.py report reports/<affected-directory>/report.json
+```
+
+For an OS comparison, run the same target, controls, ports, and timeout on each platform and compare the normalized check IDs. Raw command output differs by OS; the JSON schema is intended to be stable.
+
+## Configuration
+
+See `whyfi.toml.example` for all supported keys. Command-line values override file values.
+
+| Key | Purpose |
+|---|---|
+| `target` | Hostname or HTTP(S) URL to diagnose |
+| `controls` | Known-working hostnames/URLs for comparison |
+| `label` | Report label and output directory suffix |
+| `timeout` | Per-probe timeout in seconds |
+| `ports` | Target TCP/HTTP ports |
+| `output_dir` | Parent directory for reports |
+| `baseline` | Optional previous `report.json` |
+| `include_sensitive` | Retain local identifiers in generated reports |
+| `public_ip_url` | Optional endpoint returning a plain IP address; disabled by default |
+
+## Development
+
+Run the offline test suite from the project root:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+Tests use sanitized fixtures, local loopback servers, and mocked CLI orchestration. They do not require an external or restricted network. See `docs/interpreting-results.md`, `docs/linux-8021x.md`, and `docs/windows-collection.md` for operational notes.
+
+## Safety and limitations
+
+- No port scanning, deauthentication, credential capture, authentication bypass, or firewall changes.
+- No insecure TLS retry is performed; certificate validation remains enabled.
+- ICMP can be filtered independently of TCP/HTTP, so gateway ping is only supporting evidence.
+- Parsers may not recognize localized or older command output; unavailable fields remain unknown.
+- A target can fail because of its own server, DNS, routing, or application configuration. Use controls and baselines before attributing a result to local policy.

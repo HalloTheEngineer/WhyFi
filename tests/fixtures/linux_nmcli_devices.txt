@@ -1,0 +1,2 @@
+wlan0:wifi:connected:ExampleCampus
+eth0:ethernet:unavailable:

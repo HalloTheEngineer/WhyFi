@@ -1,0 +1,1 @@
+*:ExampleCampus:02\:00\:00\:00\:00\:10:Infra:36:5180 MHz:540 Mbit/s:82:▂▄▆_:WPA2 802.1X
