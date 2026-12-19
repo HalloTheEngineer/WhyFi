@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "whyfi-diagnostics"
-version = "0.1.0"
-description = "Read-only Wi-Fi and domain connectivity diagnostics"
+version = "0.2.0"
+description = "Wi-Fi and domain connectivity diagnostics with opt-in connection attempts"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []

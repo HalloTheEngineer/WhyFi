@@ -1,3 +1,3 @@
-"""Read-only Wi-Fi and domain connectivity diagnostics."""
+"""Wi-Fi diagnostics with opt-in existing-profile connection attempts."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

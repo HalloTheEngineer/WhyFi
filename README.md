@@ -26,13 +26,13 @@ It is designed to help answer questions such as:
 ### Run with pipx
 
 ```bash
-pipx run --spec 'https://github.com/HalloTheEngineer/WhyFi/archive/refs/tags/v0.1.0.zip' whyfi --target example.com --control example.org --label my-network
+pipx run --spec 'https://github.com/HalloTheEngineer/WhyFi/archive/refs/tags/v0.2.0.zip' whyfi --target example.com --control example.org --label my-network
 ```
 
 ### Run with uv
 
 ```bash
-uvx --from 'git+https://github.com/HalloTheEngineer/WhyFi.git@v0.1.0' whyfi --target example.com --control example.org --label my-network
+uvx --from 'git+https://github.com/HalloTheEngineer/WhyFi.git@v0.2.0' whyfi --target example.com --control example.org --label my-network
 ```
 
 Replace the documentation-only target and control with an authorized target and a known-working control. Reports are written under `reports/` in the current directory.
